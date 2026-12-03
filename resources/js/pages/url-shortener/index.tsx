@@ -6,7 +6,6 @@ import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import AppLayout from '@/layouts/app-layout';
 import { cn } from '@/lib/utils';
-import { type SharedData } from '@/types';
 import { Head, useForm, usePage } from '@inertiajs/react';
 import { ArrowRight, Clock, Flame, Link2, LinkIcon, LoaderCircle, Lock, PartyPopper, QrCodeIcon, ShieldCheck } from 'lucide-react';
 import { FormEventHandler, useState } from 'react';
@@ -16,13 +15,14 @@ function displayShortUrl(url: string): string {
 }
 
 export default function UrlShortener() {
-    const { flash } = usePage<SharedData>().props;
+    const flashed = usePage().flash.shortUrl;
+    const shortUrl = typeof flashed === 'string' ? flashed : null;
     const { data, setData, post, processing, errors, reset } = useForm({ url: '' });
     const [qrLink, setQrLink] = useState<string | null>(null);
 
     const submit: FormEventHandler = (e) => {
         e.preventDefault();
-        post(route('short-links.store'), {
+        post('/url-shortener', {
             preserveScroll: true,
             onSuccess: () => reset('url'),
         });
@@ -84,9 +84,9 @@ export default function UrlShortener() {
                             </div>
                         </form>
 
-                        {flash.shortUrl && (
+                        {shortUrl && (
                             <div
-                                key={flash.shortUrl}
+                                key={shortUrl}
                                 className="animate-in fade-in slide-in-from-top-2 mx-auto flex w-full max-w-2xl items-center gap-3 rounded-2xl border border-emerald-500/30 bg-emerald-500/5 p-3 pl-4 duration-300"
                             >
                                 <PartyPopper className="h-5 w-5 shrink-0 text-emerald-600 dark:text-emerald-400" />
@@ -95,12 +95,12 @@ export default function UrlShortener() {
                                         Your one-time link is ready. It's only shown once, so copy it now, but don't open it yourself or it will be
                                         used up.
                                     </p>
-                                    <p className="truncate font-mono text-sm font-medium select-all">{displayShortUrl(flash.shortUrl)}</p>
+                                    <p className="truncate font-mono text-sm font-medium select-all">{displayShortUrl(shortUrl)}</p>
                                 </div>
-                                <Button type="button" variant="ghost" size="icon" onClick={() => setQrLink(flash.shortUrl!)} title="Show QR code">
+                                <Button type="button" variant="ghost" size="icon" onClick={() => setQrLink(shortUrl)} title="Show QR code">
                                     <QrCodeIcon className="h-4 w-4" />
                                 </Button>
-                                <CopyButton value={flash.shortUrl} title="Copy short link" />
+                                <CopyButton value={shortUrl} title="Copy short link" />
                             </div>
                         )}
                     </section>

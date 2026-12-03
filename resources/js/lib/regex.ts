@@ -30,7 +30,8 @@ export interface RegexMatch {
 }
 
 export type RegexResponse =
-    { id: number; ok: true; matches: RegexMatch[]; truncated: boolean; replaced: string; source: string } | { id: number; ok: false; error: string };
+    | { id: number; ok: true; matches: RegexMatch[]; truncated: boolean; replaced: string; source: string }
+    | { id: number; ok: false; error: string };
 
 /**
  * Names of capturing groups by group number. `match.groups` only maps names to values, so this walks the

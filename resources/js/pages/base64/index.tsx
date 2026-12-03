@@ -130,7 +130,7 @@ function FileEncode({ urlSafe }: { urlSafe: boolean }) {
     const onDrop = (e: DragEvent) => {
         e.preventDefault();
         setDragging(false);
-        load(e.dataTransfer.files[0]);
+        void load(e.dataTransfer.files[0]);
     };
 
     const output = !base64

@@ -16,6 +16,9 @@ function applyTheme(appearance: Appearance) {
 }
 
 export function initializeTheme() {
+    // Vite also evaluates app.tsx on the server to warm up Inertia SSR, where there is no document...
+    if (typeof document === 'undefined') return;
+
     applyTheme(savedAppearance());
 }
 

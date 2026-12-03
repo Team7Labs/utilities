@@ -383,7 +383,7 @@ function literal(value: unknown, depth: number): string {
 
     if (value === null) return 'null';
     if (typeof value === 'string') return str(value);
-    if (typeof value !== 'object') return String(value);
+    if (typeof value !== 'object') return String(value as string | number | boolean | bigint | undefined);
     if (Array.isArray(value)) {
         if (value.length === 0) return '[]';
         const inline = `[${value.map((item) => literal(item, depth)).join(', ')}]`;

@@ -134,7 +134,12 @@ function flatten(value: Record<string, unknown>, prefix = '', out: Record<string
 }
 
 function csvField(value: unknown, delimiter: Delimiter): string {
-    const text = value === null || value === undefined ? '' : typeof value === 'object' ? JSON.stringify(value) : String(value);
+    const text =
+        value === null || value === undefined
+            ? ''
+            : typeof value === 'object'
+              ? JSON.stringify(value)
+              : String(value as string | number | boolean | bigint);
     return /["\r\n]/.test(text) || text.includes(delimiter) || /^\s|\s$/.test(text) ? `"${text.replace(/"/g, '""')}"` : text;
 }
 

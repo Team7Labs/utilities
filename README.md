@@ -2,7 +2,7 @@
 
 Small, fast tools for everyday developer tasks. Free, no account needed, and most tools run entirely in your browser.
 
-Built with Laravel 12, Inertia 2, React 19, TypeScript and Tailwind CSS.
+Built with [Laravel for Go](https://laravel.com/go), Inertia 3, React 19, TypeScript and Tailwind CSS.
 
 ## Tools
 
@@ -28,52 +28,70 @@ Only the URL Shortener and Hash Generator send data to the server. The app's Pri
 
 ## Requirements
 
-- PHP 8.2+ and Composer
-- [Bun](https://bun.sh) (or Node.js 22+)
+- Go 1.27+ and the [Laravel CLI](https://laravel.com/go/docs/installation)
+- Node.js 22.18+
 - PostgreSQL
 
 ## Getting started
 
 ```bash
-composer install
-bun install
+npm install
 
 cp .env.example .env
-php artisan key:generate
+laravel key:generate
 
 # Create the database set in .env (default: utilities), then:
-php artisan migrate
+laravel migrate
 
-composer dev
+npm run dev
 ```
 
-`composer dev` starts the Laravel server, Vite, the queue worker, the log viewer and the scheduler together. Open **http://localhost:8000**. Port 5173 is Vite's dev server and only serves assets.
+`npm run dev` starts the Go server, the scheduler and Vite together, restarting the server when Go files change. Open **http://localhost:8000**. Port 5173 is Vite's dev server and only serves assets.
+
+In `.env`, `APP_KEY` encrypts short links and keys their code hashes, the `DB_*` variables build the database URL when `DATABASE_URL` is unset, and `HASH_DRIVER` / `ARGON_*` / `BCRYPT_ROUNDS` set the Hash Generator's defaults.
+
+## Deployment
+
+The app is a monolith that compiles to a single binary: routes, migrations, views, and the whole `public/` directory (including the Vite build) are embedded in it, so servers need no `public/`, `resources/` or Node.
+
+```bash
+npm run build:app          # vp build, then go build -o app .
+./app migrate --force      # on the server, with its environment or .env
+./app                      # serve
+./app schedule:work        # prunes expired short links every five minutes
+```
+
+Rebuild the binary after every frontend build, since the assets are compiled into it.
 
 ## Scripts
 
-| Command             | Description                                  |
-| ------------------- | -------------------------------------------- |
-| `composer dev`      | Run everything for local development         |
-| `bun run build`     | Build production assets into `public/build`  |
-| `bun run build:ssr` | Build client assets and the SSR bundle       |
-| `bun run format`    | Format frontend code with Prettier           |
-| `bun run lint`      | Lint and fix frontend code with ESLint       |
-| `vendor/bin/pint`   | Format PHP code                              |
-| `php artisan test`  | Run the test suite                           |
+| Command               | Description                                  |
+| --------------------- | -------------------------------------------- |
+| `npm run dev`         | Run everything for local development         |
+| `npm run build`       | Build production assets into `public/build`  |
+| `npm run build:app`   | Build assets, then the single `app` binary   |
+| `npm run check`       | Lint, format-check and type-check frontend   |
+| `npm run check:fix`   | Fix lint and formatting issues               |
+| `go test ./...`       | Run the test suite                           |
+| `gofmt -w .`          | Format Go code                               |
 
-Tests use a separate PostgreSQL database named `utilities_testing` (see `phpunit.xml`), so create it before running them.
+Tests never use the `DB_*` database in `.env`. They create numbered copies of `postgres://127.0.0.1/utilities` on your local server, or of `TEST_DATABASE_URL` when it's set.
 
 ## Project structure
 
 ```
-app/Http/Controllers   Hash Generator and URL Shortener endpoints
-app/Services           Short link code generation
+routes/web.go          Routes for every page and endpoint
+handlers/              Hash Generator and URL Shortener endpoints
+actions/shortlinks.go  Short link creation, one-time redirects and pruning
+support/hashing        bcrypt / Argon2 hashing
+support/assets         Serves the public files and Vite build embedded in the binary
+public/public.go       Embeds public/ into the binary
+commands/schedule.go   Prunes expired short links every five minutes
 resources/js/pages     One folder per tool, plus home and privacy
 resources/js/lib       Tool logic, tool list (tools.ts) and interface text (i18n)
-routes/web.php         Routes for every page and API endpoint
 ```
 
-To add a tool, create a page in `resources/js/pages/<tool>/index.tsx`, register its route in `routes/web.php`, and add it to `resources/js/lib/tools.ts` so it shows on the home page and in the header menu.
+To add a tool, create a page in `resources/js/pages/<tool>/index.tsx`, add its name to `browserTools` in `routes/web.go`, and add it to `resources/js/lib/tools.ts` so it shows on the home page and in the header menu.
 
 ## License
 
