@@ -31,7 +31,11 @@ function parseHex(input: string): Rgba | null {
     const match = input.match(/^#?([0-9a-f]{3,4}|[0-9a-f]{6}|[0-9a-f]{8})$/i);
     if (!match) return null;
     let hex = match[1];
-    if (hex.length <= 4) hex = [...hex].map((ch) => ch + ch).join('');
+    if (hex.length <= 4)
+        hex = hex
+            .split('')
+            .map((ch) => ch + ch)
+            .join('');
     const channel = (i: number) => parseInt(hex.slice(i, i + 2), 16) / 255;
     return { r: channel(0), g: channel(2), b: channel(4), alpha: hex.length === 8 ? channel(6) : 1 };
 }

@@ -112,8 +112,8 @@ export default function Privacy() {
                     <Section icon={Lock} title={p.trustTitle} className="lg:col-span-2">
                         <p>
                             {p.trustBody(
-                                <Code key="controllers">app/Http/Controllers</Code>,
-                                <Code key="shortener">app/Services/UrlShortener.php</Code>,
+                                <Code key="controllers">handlers</Code>,
+                                <Code key="shortener">actions/shortlinks.go</Code>,
                                 <Code key="js">resources/js</Code>,
                             )}
                         </p>

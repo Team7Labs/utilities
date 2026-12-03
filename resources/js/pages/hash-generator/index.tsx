@@ -153,7 +153,7 @@ function Generate({ defaults }: { defaults: Defaults }) {
                         <RangeField
                             id="cost"
                             label="Cost"
-                            hint="Each step doubles the work. 10–12 is typical; Laravel's default is 12."
+                            hint="Each step doubles the work. 10–12 is typical; 12 is a common default."
                             value={cost}
                             min={4}
                             max={14}
@@ -235,7 +235,7 @@ function Verify() {
                             id="verify-hash"
                             value={hash}
                             onChange={(e) => setHash(e.target.value)}
-                            placeholder="$argon2id$v=19$m=65536,t=4,p=1$… or $2y$12$…"
+                            placeholder="$argon2id$v=19$m=65536,t=4,p=1$… or $2a$12$…"
                             spellCheck={false}
                             className="font-mono"
                         />
@@ -290,7 +290,7 @@ export default function HashGenerator({ defaults }: { defaults: Defaults }) {
                     icon={Hash}
                     title="Hash"
                     highlight="generator"
-                    description="Create and verify bcrypt and Argon2id hashes using PHP's native implementation."
+                    description="Create and verify bcrypt and Argon2id hashes on the server."
                     note="Hashed on the server over your connection. Text and hashes are never stored or logged."
                 />
 
